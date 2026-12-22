@@ -1,0 +1,15 @@
+# Baut den Installer. Laeuft bei GitHub Actions auf Windows.
+appId: com.cfzc.tweaks
+productName: CFZC Tweaks
+files: [app/**, package.json]
+asar: false
+electronLanguages: [de, en-US]
+directories: { output: dist-setup }
+publish: null
+win: { icon: icon.ico, target: [nsis] }
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  installerLanguages: [en_US, de_DE]
+  artifactName: CFZC-Tweaks-Setup.${ext}

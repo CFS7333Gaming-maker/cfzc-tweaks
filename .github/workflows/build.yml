@@ -1,0 +1,67 @@
+# Testet jede Aenderung auf echtem Windows und baut Programm und Installer.
+# Ein neues Release mit einem Tag wie v0.5.0 bekommt die fertigen Dateien automatisch.
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Tests (turns every option on and off on this PC)
+        run: npm test
+      - run: npm run build
+      - name: Start the finished app and check every part
+        shell: pwsh
+        run: |
+          $env:CFZC_SMOKE = "$PWD\smoke.json"
+          $p = Start-Process 'dist/CFZC Tweaks-win32-x64/CFZC Tweaks.exe' -PassThru
+          $null = $p.Handle   # sonst fehlt spaeter der ExitCode
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw 'App did not finish' }
+          Get-Content smoke.json
+          if ($p.ExitCode -ne 0) { throw 'Smoke test failed' }
+      - name: Pack ZIP
+        shell: pwsh
+        run: |
+          Copy-Item LIESMICH.txt 'dist/CFZC Tweaks-win32-x64/'
+          Copy-Item LICENSE 'dist/CFZC Tweaks-win32-x64/LICENSE-CFZC-Tweaks.txt'
+          Compress-Archive 'dist/CFZC Tweaks-win32-x64' CFZC-Tweaks-Portable.zip
+      - name: Build installer
+        run: npx --yes electron-builder@26.18.0 --win --publish never
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CFZC-Tweaks
+          path: |
+            CFZC-Tweaks-Portable.zip
+            dist-setup/CFZC-Tweaks-Setup.exe
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: CFZC-Tweaks, path: files }
+      - run: |
+          find files -type f -exec mv -n {} . \;
+          export GH_REPO="$GITHUB_REPOSITORY"
+          # Das Release kann es schon geben, wenn es auf der Webseite angelegt wurde
+          gh release view "$TAG" > /dev/null 2>&1 || gh release create "$TAG" --title "CFZC Tweaks $TAG" --notes ''
+          gh release view "$TAG" --json body --jq .body | sed '/^SHA-256:/,$d' > notes.md
+          { echo 'SHA-256:'; echo '```'; sha256sum CFZC-Tweaks-Setup.exe CFZC-Tweaks-Portable.zip; echo '```'; } >> notes.md
+          gh release upload "$TAG" CFZC-Tweaks-Setup.exe CFZC-Tweaks-Portable.zip --clobber
+          gh release edit "$TAG" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }} 

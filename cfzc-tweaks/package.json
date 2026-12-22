@@ -1,0 +1,18 @@
+{
+  "name": "cfzc-tweaks",
+  "productName": "CFZC Tweaks",
+  "version": "0.5.0",
+  "description": "Honest Windows tweaks for gaming. Every change is explained and can be undone.",
+  "license": "MIT",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "build": "electron-packager . \"CFZC Tweaks\" --platform=win32 --arch=x64 --out=dist --overwrite --prune=true --no-asar --icon=icon.ico --ignore=\"^/(test|dist|docs|\\\\.github|\\\\.gitignore|LIESMICH|README|CHANGELOG|CONTRIBUTING|electron-builder)\""
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  },
+  "author": "CFZC"
+}

@@ -1,0 +1,24 @@
+CFZC TWEAKS 0.5
+
+STARTEN
+1. Die ZIP-Datei komplett entpacken (Rechtsklick, "Alle extrahieren").
+2. "CFZC Tweaks.exe" im entpackten Ordner starten.
+Windows zeigt beim ersten Start eine blaue Warnung, weil das Programm
+keine bezahlte Signatur hat. Das ist bei selbst gebauten Programmen normal.
+
+WAS DAS PROGRAMM AENDERT
+Die meisten Optionen aendern nur Einstellungen deines Benutzers.
+Optionen mit dem Zeichen "Admin" aendern Windows selbst. Dabei fragt
+Windows vorher, ob der "Registrierungs-Editor" etwas aendern darf.
+Beim ersten Mal bietet das Programm einen Wiederherstellungspunkt an.
+Alle Optionen stehen lesbar in resources/app/app/tweaks.js.
+Deine alten Werte liegen in %APPDATA%\CFZC Tweaks\backup.json.
+
+ENTFERNEN
+Erst "Alles zuruecksetzen" klicken, dann den Ordner loeschen.
+
+SELBST WEITERBAUEN (mit Node.js)
+npm install     einmal am Anfang
+npm start       starten
+npm test        pruefen
+npm run build   neue .exe bauen
